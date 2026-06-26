@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chess Log — Jonathan</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+:root {
+  /* Paleta */
+  --bg:        #f5f5f7;
+  --s1:        #ffffff;
+  --s2:        #f0f0f3;
+  --s3:        #e4e4ea;
+  --line:      rgba(0,0,0,0.07);
+  --line2:     rgba(0,0,0,0.13);
+
+  --gold:      #8a6a2e;
+  --gold-dim:  rgba(138,106,46,0.07);
+  --gold-mid:  rgba(138,106,46,0.14);
+
+  --ink:       #1a1a1e;
+  --ink2:      #555560;
+  --ink3:      #9999aa;
+
+  --ok:        #2d7d52;
+  --ok-dim:    rgba(45,125,82,0.08);
+  --warn:      #a06020;
+  --warn-dim:  rgba(160,96,32,0.08);
+  --err:       #9e3535;
+  --err-dim:   rgba(158,53,53,0.08);
+
+  --r:         10px;
+  --r-sm:      6px;
+  --sans:      'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 15px; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 400;
+  line-height: 1.5;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--s3); border-radius: 99px; }
+
+/* ── HEADER ── */
+.header {
+  position: sticky; top: 0; z-index: 80;
+  background: rgba(245,245,247,0.92);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border-bottom: 1px solid var(--line);
+  padding: 0 36px;
+  height: 58px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; font-weight: 600; letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.logo-icon {
+  width: 28px; height: 28px; border-radius: 7px;
+  background: var(--gold-dim);
+  border: 1px solid rgba(201,169,110,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.logo-sub { font-size: 12px; font-weight: 400; color: var(--ink3); margin-left: 2px; }
+.header-right { display: flex; align-items: center; gap: 8px; }
+
+.pill {
+  font-size: 11px; font-weight: 500; letter-spacing: 0.01em;
+  padding: 4px 11px; border-radius: 99px;
+  border: 1px solid var(--line2); background: transparent;
+  color: var(--ink2); cursor: pointer;
+  transition: all 0.18s ease;
+}
+.pill:hover { color: var(--ink); border-color: rgba(255,255,255,0.15); }
+.pill-gold { 
+  background: var(--gold); color: var(--bg); border-color: var(--gold);
+  font-weight: 600;
+}
+.pill-gold:hover { background: #d4b47a; }
+
+/* ── NAV TABS ── */
+.nav {
+  border-bottom: 1px solid var(--line);
+  padding: 0 36px;
+  background: var(--s1);
+  display: flex; gap: 0;
+}
+.nav-tab {
+  font-size: 12px; font-weight: 500; letter-spacing: 0.005em;
+  color: var(--ink3); padding: 13px 18px;
+  border: none; background: none; cursor: pointer;
+  border-bottom: 1.5px solid transparent;
+  transition: all 0.18s;
+}
+.nav-tab:hover { color: var(--ink2); }
+.nav-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+/* ── MAIN ── */
+.main { max-width: 1060px; margin: 0 auto; padding: 32px 36px 64px; }
+.section { display: none; }
+.section.active { display: block; }
+
+/* ── GRID ── */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.g6 { display: grid; grid-template-columns: repeat(6,1fr); gap: 10px; margin-bottom: 14px; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--s1);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 22px 24px;
+  margin-bottom: 14px;
+}
+.card-hd {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink3);
+  margin-bottom: 18px;
+}
+
+/* ── STAT CARDS ── */
+.stat {
+  background: var(--s1);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 18px 20px 16px;
+}
+.stat-lbl {
+  font-size: 10px; font-weight: 500; letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--ink3); margin-bottom: 8px;
+}
+.stat-val {
+  font-size: 24px; font-weight: 300; letter-spacing: -0.03em;
+  color: var(--ink); line-height: 1;
+}
+.stat-val.gold { color: var(--gold); }
+.stat-val.ok   { color: var(--ok); }
+.stat-val.warn { color: var(--warn); }
+.stat-val.err  { color: var(--err); }
+.stat-val.sm   { font-size: 15px; font-weight: 500; margin-top: 3px; }
+.stat-hint { font-size: 11px; color: var(--ink3); margin-top: 5px; }
+
+/* ── PROGRESS BAR ── */
+.prog-track {
+  height: 3px; background: var(--s3); border-radius: 99px; overflow: hidden;
+  margin: 10px 0 6px;
+}
+.prog-fill {
+  height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, rgba(201,169,110,0.5), var(--gold));
+  transition: width 0.7s cubic-bezier(.4,0,.2,1);
+}
+.prog-labels {
+  display: flex; justify-content: space-between;
+  font-size: 11px; color: var(--ink3);
+}
+
+/* ── BAR CHART ── */
+.bar-list { display: flex; flex-direction: column; gap: 11px; }
+.bar-row { display: flex; align-items: center; gap: 12px; }
+.bar-name { font-size: 12px; color: var(--ink2); width: 130px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-track { flex: 1; height: 3px; background: var(--s3); border-radius: 99px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 99px; background: var(--gold); transition: width 0.4s ease; }
+.bar-fill.b { background: var(--ok); }
+.bar-fill.c { background: var(--ink3); }
+.bar-n { font-size: 11px; color: var(--ink3); width: 20px; text-align: right; flex-shrink: 0; }
+
+/* ── INSIGHT ── */
+.insight {
+  border: 1px solid rgba(201,169,110,0.14);
+  background: var(--gold-dim);
+  border-radius: var(--r-sm);
+  padding: 14px 16px;
+  margin-top: 14px;
+}
+.insight-hd {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 5px;
+}
+.insight-body { font-size: 12.5px; color: var(--ink2); line-height: 1.6; }
+
+/* ── ENTRY LIST ── */
+.entry-list { display: flex; flex-direction: column; gap: 6px; }
+.entry {
+  background: var(--s1); border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 13px 16px 13px 14px;
+  display: grid; grid-template-columns: 6px 1fr auto;
+  gap: 14px; align-items: start;
+  transition: border-color 0.15s, background 0.15s;
+  cursor: default;
+}
+.entry:hover { border-color: var(--line2); background: var(--s2); }
+.entry-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 7px; flex-shrink: 0; }
+.dot-ok   { background: var(--ok); }
+.dot-warn { background: var(--warn); }
+.dot-err  { background: var(--err); }
+.entry-meta { font-size: 11px; color: var(--ink3); display: flex; gap: 10px; margin-bottom: 3px; flex-wrap: wrap; }
+.entry-type { font-size: 10px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--gold); margin-bottom: 3px; }
+.entry-lesson { font-size: 13px; color: var(--ink); line-height: 1.5; }
+.entry-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
+.tag {
+  font-size: 10px; font-weight: 500;
+  padding: 2px 8px; border-radius: 99px;
+  background: var(--s3); border: 1px solid var(--line);
+  color: var(--ink3);
+}
+.del-btn {
+  background: none; border: none; color: var(--ink3);
+  cursor: pointer; font-size: 14px; padding: 2px 4px;
+  border-radius: 4px; transition: color 0.15s; line-height: 1;
+}
+.del-btn:hover { color: var(--err); }
+
+/* ── FILTERS ── */
+.filter-row {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16px;
+}
+.filter-count { font-size: 12px; color: var(--ink3); }
+.filter-group { display: flex; gap: 6px; }
+
+/* ── WEEK NAV ── */
+.week-row { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+.week-row label { font-size: 12px; color: var(--ink3); }
+
+/* ── EMPTY ── */
+.empty { text-align: center; padding: 56px 20px; color: var(--ink3); }
+.empty-icon { font-size: 32px; margin-bottom: 10px; opacity: 0.5; }
+.empty-text { font-size: 13px; line-height: 1.7; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--ok); color: #fff;
+  font-size: 12px; font-weight: 600;
+  padding: 10px 18px; border-radius: 99px;
+  opacity: 0; transform: translateY(8px);
+  transition: all 0.22s ease;
+  pointer-events: none; z-index: 999;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* ── MODAL ── */
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(8px) saturate(0.8);
+  z-index: 300; align-items: center; justify-content: center;
+}
+.overlay.open { display: flex; }
+.modal {
+  background: var(--s1);
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  padding: 28px 30px;
+  width: 560px; max-height: 88vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.06);
+}
+.modal-hd {
+  font-size: 15px; font-weight: 600; letter-spacing: -0.02em;
+  color: var(--ink); margin-bottom: 22px;
+}
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 22px; }
+
+/* ── FORM ── */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fgroup { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.fgroup:last-child { margin-bottom: 0; }
+.flabel {
+  font-size: 11px; font-weight: 500; letter-spacing: 0.04em;
+  text-transform: uppercase; color: var(--ink3);
+}
+.fsub { font-size: 11px; color: var(--ink3); font-weight: 400; text-transform: none; letter-spacing: 0; }
+input, select, textarea {
+  background: var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm); color: var(--ink);
+  font-family: var(--sans); font-size: 13px;
+  padding: 9px 12px; outline: none;
+  transition: border-color 0.18s;
+  -webkit-appearance: none; appearance: none;
+  width: 100%;
+}
+input:focus, select:focus, textarea:focus { border-color: rgba(201,169,110,0.5); }
+select option { background: var(--s2); }
+textarea { resize: vertical; min-height: 68px; line-height: 1.6; }
+
+.sep { height: 1px; background: var(--line); margin: 18px 0; }
+
+/* ── CHIPS ── */
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.chip {
+  font-size: 11px; font-weight: 500;
+  padding: 4px 11px; border-radius: 99px;
+  border: 1px solid var(--line); background: transparent;
+  color: var(--ink3); cursor: pointer;
+  transition: all 0.14s; user-select: none;
+}
+.chip:hover { border-color: var(--line2); color: var(--ink2); }
+.chip.on { background: var(--gold-dim); border-color: rgba(201,169,110,0.35); color: var(--gold); }
+
+/* ── SEV BUTTONS ── */
+.sev-row { display: flex; gap: 6px; }
+.sev {
+  flex: 1; padding: 9px 6px;
+  border-radius: var(--r-sm); border: 1px solid var(--line);
+  background: transparent; color: var(--ink3);
+  font-family: var(--sans); font-size: 11px; font-weight: 500;
+  cursor: pointer; transition: all 0.14s; text-align: center; line-height: 1.4;
+}
+.sev:hover { border-color: var(--line2); color: var(--ink2); }
+.sev.ok   { background: var(--ok-dim);   border-color: rgba(74,157,114,0.3);  color: var(--ok); }
+.sev.warn { background: var(--warn-dim); border-color: rgba(201,138,62,0.3);  color: var(--warn); }
+.sev.err  { background: var(--err-dim);  border-color: rgba(184,80,80,0.3);   color: var(--err); }
+
+/* ── IDP ── */
+.idp-dots { display: flex; gap: 3px; margin: 6px 0 7px; }
+.idp-dot {
+  flex: 1; height: 32px; border-radius: 5px;
+  border: 1px solid var(--line); background: transparent;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 600; color: var(--ink3);
+  cursor: pointer; transition: all 0.12s;
+}
+.idp-dot:hover { border-color: var(--line2); color: var(--ink2); }
+.idp-dot.d-lo { background: var(--err-dim);  border-color: rgba(184,80,80,0.25);  color: var(--err); }
+.idp-dot.d-mi { background: var(--warn-dim); border-color: rgba(201,138,62,0.25); color: var(--warn); }
+.idp-dot.d-hi { background: var(--ok-dim);   border-color: rgba(74,157,114,0.25); color: var(--ok); }
+.idp-info {
+  display: flex; justify-content: space-between;
+  font-size: 10px; color: var(--ink3);
+}
+
+/* ── QA BUTTONS ── */
+.qa-list { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+.qa {
+  padding: 10px 13px; border-radius: var(--r-sm);
+  border: 1px solid var(--line); background: transparent;
+  color: var(--ink3); font-family: var(--sans); font-size: 12px;
+  cursor: pointer; transition: all 0.14s; text-align: left;
+  display: flex; gap: 12px; align-items: baseline;
+}
+.qa:hover { border-color: var(--line2); color: var(--ink2); }
+.qa.on { background: rgba(106,90,173,0.07); border-color: rgba(106,90,173,0.25); color: var(--ink); }
+.qa-n { font-size: 12px; font-weight: 600; color: #6a5ec4; flex-shrink: 0; }
+
+/* ── SECTION BLOCK LABEL ── */
+.blk-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #6a5ec4; margin-bottom: 8px; opacity: 0.8;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon">♟</div>
+    Chess Log
+    <span class="logo-sub">/ Jonathan</span>
+  </div>
+  <div class="header-right">
+    <button class="pill" onclick="exportData()">Exportar</button>
+    <button class="pill pill-gold" onclick="openModal()">+ Nueva partida</button>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-tab active" onclick="switchTab('dashboard',this)">Dashboard</button>
+  <button class="nav-tab" onclick="switchTab('errores',this)">Errores</button>
+  <button class="nav-tab" onclick="switchTab('semanal',this)">Semanal</button>
+  <button class="nav-tab" onclick="switchTab('patrones',this)">Patrones</button>
+</nav>
+
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div id="tab-dashboard" class="section active">
+
+    <div class="g6" id="stats-row">
+      <div class="stat">
+        <div class="stat-lbl">Elo actual</div>
+        <div class="stat-val gold" id="stat-elo" title="Doble click para editar">1600</div>
+        <div class="stat-hint">meta 1750</div>
+      </div>
+      <div class="stat">
+        <div class="stat-lbl">Partidas</div>
+        <div class="stat-val" id="stat-games">0</div>
+        <div class="stat-hint">registradas</div>
+      </div>
+      <div class="stat">
+        <div class="stat-lbl">Error frecuente</div>
+        <div class="stat-val sm" id="stat-top-error">—</div>
+        <div class="stat-hint">últimas partidas</div>
+      </div>
+      <div class="stat">
+        <div class="stat-lbl">Errores tácticos</div>
+        <div class="stat-val warn" id="stat-tactic-rate">0%</div>
+        <div class="stat-hint">del total</div>
+      </div>
+      <div class="stat">
+        <div class="stat-lbl">IDP promedio</div>
+        <div class="stat-val" id="stat-idp-avg">—</div>
+        <div class="stat-hint" id="stat-idp-sub">sin datos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-lbl">Calidad análisis</div>
+        <div class="stat-val" id="stat-qa-avg">—</div>
+        <div class="stat-hint" id="stat-qa-sub">Q1–Q3</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">Progreso hacia 1750</div>
+      <div class="prog-labels">
+        <span id="prog-from">1600</span>
+        <span id="prog-pct">0%</span>
+        <span>1750</span>
+      </div>
+      <div class="prog-track">
+        <div class="prog-fill" id="prog-bar" style="width:0%"></div>
+      </div>
+      <div style="font-size:12px;color:var(--ink3)" id="prog-text">0 de 150 puntos</div>
+    </div>
+
+    <div class="g2">
+      <div class="card">
+        <div class="card-hd">Por tipo de error</div>
+        <div class="bar-list" id="error-bars">
+          <div class="empty" style="padding:20px 0"><div class="empty-text">Sin datos</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd">Por fase</div>
+        <div class="bar-list" id="phase-bars">
+          <div class="empty" style="padding:20px 0"><div class="empty-text">Sin datos</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="insight-wrap" style="display:none">
+      <div class="insight">
+        <div class="insight-hd">Área crítica detectada</div>
+        <div class="insight-body" id="insight-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ERRORES -->
+  <div id="tab-errores" class="section">
+    <div class="filter-row">
+      <span class="filter-count" id="err-count">0 registros</span>
+      <div class="filter-group">
+        <select id="f-type" onchange="renderErrors()" style="width:auto;font-size:11px;padding:5px 10px">
+          <option value="">Todos los tipos</option>
+          <option>Táctica</option><option>Cálculo</option>
+          <option>Plan estratégico</option><option>Gestión del tiempo</option>
+          <option>Final</option><option>Apertura</option><option>Psicología</option>
+        </select>
+        <select id="f-sev" onchange="renderErrors()" style="width:auto;font-size:11px;padding:5px 10px">
+          <option value="">Toda severidad</option>
+          <option value="alta">Alta</option>
+          <option value="media">Media</option>
+          <option value="baja">Baja</option>
+        </select>
+      </div>
+    </div>
+    <div class="entry-list" id="entry-list">
+      <div class="empty">
+        <div class="empty-icon">♜</div>
+        <div class="empty-text">Aún no hay partidas registradas.<br>Usa <b>+ Nueva partida</b> para empezar.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEMANAL -->
+  <div id="tab-semanal" class="section">
+    <div class="week-row">
+      <label for="week-sel">Semana</label>
+      <select id="week-sel" onchange="renderWeekly()" style="width:auto;font-size:12px;padding:6px 12px"></select>
+    </div>
+    <div id="weekly-content">
+      <div class="empty">
+        <div class="empty-icon">📋</div>
+        <div class="empty-text">Registra partidas para ver la revisión semanal.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PATRONES -->
+  <div id="tab-patrones" class="section">
+    <div class="card">
+      <div class="card-hd">Errores recurrentes</div>
+      <div id="pat-list">
+        <div class="empty" style="padding:20px 0">
+          <div class="empty-text">Acumula al menos 2 partidas del mismo tipo para ver patrones.</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd">Lecciones</div>
+      <div id="les-list">
+        <div class="empty" style="padding:20px 0"><div class="empty-text">Las lecciones aparecerán aquí.</div></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODAL -->
+<div class="overlay" id="modal">
+  <div class="modal">
+    <div class="modal-hd">Nueva partida</div>
+
+    <div class="form-row">
+      <div class="fgroup">
+        <label class="flabel">Fecha</label>
+        <input type="date" id="m-date">
+      </div>
+      <div class="fgroup">
+        <label class="flabel">Resultado</label>
+        <select id="m-result">
+          <option value="victoria">Victoria</option>
+          <option value="derrota">Derrota</option>
+          <option value="tablas">Tablas</option>
+        </select>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">Control de tiempo</label>
+        <select id="m-time">
+          <option>15+10</option><option>10+5</option>
+          <option>30+0</option><option>5+3</option>
+        </select>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">Elo rival</label>
+        <input type="number" id="m-rival" placeholder="1600" min="600" max="3200">
+      </div>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="fgroup">
+      <label class="flabel">Tipo de error</label>
+      <div class="chips" id="c-type">
+        <div class="chip" onclick="pickChip(this,'type')">Táctica</div>
+        <div class="chip" onclick="pickChip(this,'type')">Cálculo</div>
+        <div class="chip" onclick="pickChip(this,'type')">Plan estratégico</div>
+        <div class="chip" onclick="pickChip(this,'type')">Gestión del tiempo</div>
+        <div class="chip" onclick="pickChip(this,'type')">Final</div>
+        <div class="chip" onclick="pickChip(this,'type')">Apertura</div>
+        <div class="chip" onclick="pickChip(this,'type')">Psicología</div>
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <label class="flabel">Motivo táctico</label>
+      <div class="chips" id="c-tactic">
+        <div class="chip" onclick="pickChip(this,'tactic')">Clavada</div>
+        <div class="chip" onclick="pickChip(this,'tactic')">Horquilla</div>
+        <div class="chip" onclick="pickChip(this,'tactic')">Descubierta</div>
+        <div class="chip" onclick="pickChip(this,'tactic')">Ataque doble</div>
+        <div class="chip" onclick="pickChip(this,'tactic')">Jaque perpetuo</div>
+        <div class="chip" onclick="pickChip(this,'tactic')">Sacrificio</div>
+        <div class="chip" onclick="pickChip(this,'tactic')">Ninguno</div>
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <label class="flabel">Fase del error</label>
+      <div class="chips" id="c-phase">
+        <div class="chip" onclick="pickChip(this,'phase')">Apertura</div>
+        <div class="chip" onclick="pickChip(this,'phase')">Medio juego</div>
+        <div class="chip" onclick="pickChip(this,'phase')">Final</div>
+      </div>
+    </div>
+
+    <div class="fgroup">
+      <label class="flabel">Severidad</label>
+      <div class="sev-row">
+        <button class="sev" onclick="pickSev('baja',this)">Baja<br><span style="font-size:10px;opacity:.6">error menor</span></button>
+        <button class="sev" onclick="pickSev('media',this)">Media<br><span style="font-size:10px;opacity:.6">perdí ventaja</span></button>
+        <button class="sev" onclick="pickSev('alta',this)">Alta<br><span style="font-size:10px;opacity:.6">perdí la partida</span></button>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+
+    <!-- IDP -->
+    <div class="fgroup">
+      <div class="blk-label">01 · Índice de Decisión Propia</div>
+      <label class="flabel" style="text-transform:none;letter-spacing:0;font-size:12px;color:var(--ink2)">
+        ¿Qué tan deliberado fue tu proceso de pensamiento antes de mover?
+        <span class="fsub">&nbsp;1 = impulsivo · 10 = totalmente deliberado</span>
+      </label>
+      <div class="idp-dots" id="idp-track">
+        <div class="idp-dot" onclick="pickIDP(1,this)">1</div>
+        <div class="idp-dot" onclick="pickIDP(2,this)">2</div>
+        <div class="idp-dot" onclick="pickIDP(3,this)">3</div>
+        <div class="idp-dot" onclick="pickIDP(4,this)">4</div>
+        <div class="idp-dot" onclick="pickIDP(5,this)">5</div>
+        <div class="idp-dot" onclick="pickIDP(6,this)">6</div>
+        <div class="idp-dot" onclick="pickIDP(7,this)">7</div>
+        <div class="idp-dot" onclick="pickIDP(8,this)">8</div>
+        <div class="idp-dot" onclick="pickIDP(9,this)">9</div>
+        <div class="idp-dot" onclick="pickIDP(10,this)">10</div>
+      </div>
+      <div class="idp-info">
+        <span>Impulsivo</span>
+        <span id="idp-display" style="color:var(--ink2)">—</span>
+        <span>Deliberado</span>
+      </div>
+    </div>
+
+    <!-- CALIDAD DE ANÁLISIS -->
+    <div class="fgroup">
+      <div class="blk-label">04 · Calidad del Análisis Post-partida</div>
+      <label class="flabel" style="text-transform:none;letter-spacing:0;font-size:12px;color:var(--ink2)">¿Qué tan profundo fue tu análisis después de jugar?</label>
+      <div class="qa-list">
+        <button class="qa" onclick="pickQA(1,this)">
+          <span class="qa-n">1</span>
+          Solo abrí el engine — vi los movimientos pero no entendí por qué
+        </button>
+        <button class="qa" onclick="pickQA(2,this)">
+          <span class="qa-n">2</span>
+          Identifiqué el error, pero no pude explicar la lógica completa
+        </button>
+        <button class="qa" onclick="pickQA(3,this)">
+          <span class="qa-n">3</span>
+          Entendí el error a fondo y puedo explicarlo con mis propias palabras
+        </button>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="fgroup">
+      <label class="flabel">Lección de la partida <span style="font-weight:400;text-transform:none;letter-spacing:0">(1 frase)</span></label>
+      <textarea id="m-lesson" placeholder="ej: No calculé el jaque del alfil en h7 porque solo miré las capturas directas…"></textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="fgroup">
+        <label class="flabel">Movimiento decisivo #</label>
+        <input type="number" id="m-move" placeholder="ej: 18" min="1" max="120">
+      </div>
+      <div class="fgroup">
+        <label class="flabel">Semana de estudio</label>
+        <input type="text" id="m-week" placeholder="ej: Semana 3">
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="pill" onclick="closeModal()">Cancelar</button>
+      <button class="pill pill-gold" onclick="saveEntry()">Guardar partida</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── SUPABASE CONFIG ───────────────────────────────────────────────────────
+const SB_URL = 'https://pklvrwyccnbwikffdfjl.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBrbHZyd3ljY25id2lrZmZkZmpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI0ODI0ODksImV4cCI6MjA5ODA1ODQ4OX0.g8qdLtHoimLf5-qhH5gQL3fSpsMrmLLHafqg4GrsazA';
+const SB_HDR = { 'Content-Type': 'application/json', 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY };
+
+async function sbGet() {
+  const r = await fetch(SB_URL + '/rest/v1/partidas?order=created_at.desc', { headers: SB_HDR });
+  return await r.json();
+}
+async function sbInsert(row) {
+  const r = await fetch(SB_URL + '/rest/v1/partidas', {
+    method: 'POST',
+    headers: Object.assign({}, SB_HDR, { 'Prefer': 'return=representation' }),
+    body: JSON.stringify(row)
+  });
+  return await r.json();
+}
+async function sbDelete(id) {
+  await fetch(SB_URL + '/rest/v1/partidas?id=eq.' + id, { method: 'DELETE', headers: SB_HDR });
+}
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+let S = { entries: [], elo: parseInt(localStorage.getItem('cbl_elo')) || 1600, target: 1750 };
+
+// ── SELECTION STATE ────────────────────────────────────────────────────────
+let sel = { type:null, tactic:null, phase:null, sev:null, idp:null, qa:null };
+
+// ── BOOT ──────────────────────────────────────────────────────────────────
+document.getElementById('m-date').value = today();
+(function init() {
+  const bar = document.createElement('div');
+  bar.id = 'lbar';
+  bar.style.cssText = 'position:fixed;top:0;left:0;right:0;height:2px;background:var(--gold);z-index:9999;transition:opacity .4s';
+  document.body.prepend(bar);
+  sbGet().then(rows => {
+    if (Array.isArray(rows)) {
+      S.entries = rows.map(r => ({
+        id: r.id, date: r.date, result: r.result,
+        time: r.time_control, rivalElo: r.rival_elo,
+        errorType: r.error_type, tactic: r.tactic,
+        phase: r.phase, severity: r.severity,
+        idp: r.idp, qa: r.quality_analysis,
+        lesson: r.lesson, move: r.move_number, week: r.week
+      }));
+    }
+    bar.style.opacity = '0';
+    fillWeeks(); renderAll();
+  }).catch(() => {
+    bar.style.opacity = '0';
+    toast('Sin conexión con Supabase', false);
+    fillWeeks(); renderAll();
+  });
+})();
+
+// ── TABS ──────────────────────────────────────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  renderAll();
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────
+function openModal() {
+  document.getElementById('modal').classList.add('open');
+  document.getElementById('m-date').value = today();
+  ['m-lesson','m-move','m-week','m-rival'].forEach(id => document.getElementById(id).value = '');
+  sel = { type:null, tactic:null, phase:null, sev:null, idp:null, qa:null };
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+  document.querySelectorAll('.sev').forEach(b => b.className = 'sev');
+  document.querySelectorAll('.idp-dot').forEach(d => d.className = 'idp-dot');
+  document.querySelectorAll('.qa').forEach(b => b.classList.remove('on'));
+  document.getElementById('idp-display').textContent = '—';
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+function pickChip(el, group) {
+  el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  sel[group] = el.textContent.trim();
+}
+
+function pickSev(v, el) {
+  sel.sev = v;
+  document.querySelectorAll('.sev').forEach(b => b.className = 'sev');
+  el.classList.add(v === 'baja' ? 'ok' : v === 'media' ? 'warn' : 'err');
+}
+
+function pickIDP(v, el) {
+  sel.idp = v;
+  document.querySelectorAll('.idp-dot').forEach((d, i) => {
+    const n = i + 1;
+    const cls = n <= 3 ? 'd-lo' : n <= 7 ? 'd-mi' : 'd-hi';
+    d.className = 'idp-dot' + (n <= v ? ' ' + cls : '');
+  });
+  const lbl = v <= 3 ? 'Impulsivo' : v <= 6 ? 'Moderado' : v <= 8 ? 'Deliberado' : 'Muy deliberado';
+  document.getElementById('idp-display').textContent = `${v}/10 — ${lbl}`;
+}
+
+function pickQA(v, el) {
+  sel.qa = v;
+  document.querySelectorAll('.qa').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+}
+
+async function saveEntry() {
+  const lesson = document.getElementById('m-lesson').value.trim();
+  if (!lesson) { toast('Escribe la lección antes de guardar', false); return; }
+  const row = {
+    date:            document.getElementById('m-date').value,
+    result:          document.getElementById('m-result').value,
+    time_control:    document.getElementById('m-time').value,
+    rival_elo:       parseInt(document.getElementById('m-rival').value) || null,
+    error_type:      sel.type,
+    tactic:          sel.tactic,
+    phase:           sel.phase,
+    severity:        sel.sev || 'media',
+    idp:             sel.idp,
+    quality_analysis: sel.qa,
+    lesson,
+    move_number:     parseInt(document.getElementById('m-move').value) || null,
+    week:            document.getElementById('m-week').value.trim() || weekLabel()
+  };
+  closeModal();
+  toast('Guardando…');
+  try {
+    const res = await sbInsert(row);
+    const saved = Array.isArray(res) ? res[0] : res;
+    const entry = {
+      id: saved.id, date: saved.date, result: saved.result,
+      time: saved.time_control, rivalElo: saved.rival_elo,
+      errorType: saved.error_type, tactic: saved.tactic,
+      phase: saved.phase, severity: saved.severity,
+      idp: saved.idp, qa: saved.quality_analysis,
+      lesson: saved.lesson, move: saved.move_number, week: saved.week
+    };
+    S.entries.unshift(entry);
+    toast('Partida guardada ✓');
+    fillWeeks(); renderAll();
+  } catch(e) {
+    toast('Error al guardar', false);
+  }
+}
+
+async function delEntry(id) {
+  S.entries = S.entries.filter(e => e.id !== id);
+  renderAll();
+  try { await sbDelete(id); } catch(e) { toast('Error al eliminar', false); }
+}
+
+// ── RENDER ALL ─────────────────────────────────────────────────────────────
+function renderAll() { renderDash(); renderErrors(); renderWeekly(); renderPatterns(); }
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────
+function renderDash() {
+  const E = S.entries, elo = S.elo;
+
+  // Elo
+  document.getElementById('stat-elo').textContent = elo;
+  document.getElementById('prog-from').textContent = elo;
+  const pct = Math.min(100, Math.max(0, ((elo - 1600) / 150) * 100)).toFixed(0);
+  document.getElementById('prog-bar').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-text').textContent = `${elo - 1600} de 150 puntos recorridos`;
+
+  // Partidas
+  document.getElementById('stat-games').textContent = E.length;
+
+  // Top error
+  const cnt = {}; E.forEach(e => { if (e.errorType) cnt[e.errorType] = (cnt[e.errorType]||0)+1; });
+  const top = Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('stat-top-error').textContent = top ? top[0] : '—';
+
+  // Tactic rate
+  const tac = E.filter(e => e.errorType==='Táctica'||e.errorType==='Cálculo').length;
+  document.getElementById('stat-tactic-rate').textContent = E.length ? Math.round(tac/E.length*100)+'%' : '0%';
+
+  // IDP avg
+  const idpE = E.filter(e => e.idp != null);
+  if (idpE.length) {
+    const avg = (idpE.reduce((s,e)=>s+e.idp,0)/idpE.length).toFixed(1);
+    const el = document.getElementById('stat-idp-avg');
+    el.textContent = avg;
+    el.className = 'stat-val ' + (avg>=8?'ok':avg>=5?'warn':'err');
+    document.getElementById('stat-idp-sub').textContent = `${idpE.length} partidas`;
+  }
+
+  // QA avg
+  const qaE = E.filter(e => e.qa != null);
+  if (qaE.length) {
+    const avg = (qaE.reduce((s,e)=>s+e.qa,0)/qaE.length).toFixed(1);
+    const el = document.getElementById('stat-qa-avg');
+    el.textContent = 'Q' + avg;
+    el.className = 'stat-val ' + (avg>=2.5?'ok':avg>=1.5?'warn':'err');
+    document.getElementById('stat-qa-sub').textContent = `${qaE.length} análisis`;
+  }
+
+  // Bar charts
+  const errBars = document.getElementById('error-bars');
+  const phBars  = document.getElementById('phase-bars');
+
+  if (!E.length) {
+    errBars.innerHTML = phBars.innerHTML = '<div class="empty" style="padding:16px 0"><div class="empty-text">Sin datos</div></div>';
+    return;
+  }
+
+  const maxC = Math.max(...Object.values(cnt),1);
+  errBars.innerHTML = Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([t,c])=>`
+    <div class="bar-row">
+      <span class="bar-name">${t}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${(c/maxC*100).toFixed(0)}%"></div></div>
+      <span class="bar-n">${c}</span>
+    </div>`).join('');
+
+  const phases = {'Apertura':0,'Medio juego':0,'Final':0};
+  E.forEach(e => { if (e.phase && phases[e.phase]!==undefined) phases[e.phase]++; });
+  const maxP = Math.max(...Object.values(phases),1);
+  phBars.innerHTML = Object.entries(phases).map(([p,c],i)=>`
+    <div class="bar-row">
+      <span class="bar-name">${p}</span>
+      <div class="bar-track"><div class="bar-fill ${i===0?'c':i===2?'b':''}" style="width:${(c/maxP*100).toFixed(0)}%"></div></div>
+      <span class="bar-n">${c}</span>
+    </div>`).join('');
+
+  // Insight
+  if (top && top[1] >= 2) {
+    document.getElementById('insight-wrap').style.display = 'block';
+    document.getElementById('insight-body').textContent =
+      `Tu error más frecuente es "${top[0]}" (${top[1]} veces). Esta semana enfoca los puzzles del Bloque 1 en este motivo específico.`;
+  }
+}
+
+// ── ERRORS ────────────────────────────────────────────────────────────────
+function renderErrors() {
+  const ft = document.getElementById('f-type').value;
+  const fs = document.getElementById('f-sev').value;
+  const list = S.entries.filter(e => {
+    if (ft && e.errorType !== ft) return false;
+    if (fs && e.severity !== fs) return false;
+    return true;
+  });
+  document.getElementById('err-count').textContent = `${list.length} registros`;
+  const el = document.getElementById('entry-list');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">♜</div><div class="empty-text">Sin resultados para estos filtros.</div></div>';
+    return;
+  }
+  el.innerHTML = list.map(e => `
+    <div class="entry">
+      <div class="entry-dot ${dotClass(e.severity)}"></div>
+      <div>
+        <div class="entry-meta">
+          <span>${fmtDate(e.date)}</span>
+          <span>${resLabel(e.result)}</span>
+          <span>${e.time}</span>
+          ${e.move ? `<span>mov.${e.move}</span>` : ''}
+          ${e.rivalElo ? `<span>rival ~${e.rivalElo}</span>` : ''}
+        </div>
+        ${e.errorType ? `<div class="entry-type">${e.errorType}${e.tactic&&e.tactic!=='Ninguno'?' · '+e.tactic:''}</div>` : ''}
+        <div class="entry-lesson">${e.lesson}</div>
+        <div class="entry-tags">
+          ${e.phase ? `<span class="tag">${e.phase}</span>` : ''}
+          ${e.week ? `<span class="tag">${e.week}</span>` : ''}
+          <span class="tag">${e.severity}</span>
+          ${e.idp != null ? `<span class="tag" style="color:${e.idp>=8?'var(--ok)':e.idp>=5?'var(--warn)':'var(--err)'}">IDP ${e.idp}/10</span>` : ''}
+          ${e.qa != null ? `<span class="tag" style="color:#7a6ec4">Q${e.qa}</span>` : ''}
+        </div>
+      </div>
+      <button class="del-btn" onclick="delEntry(${e.id})">✕</button>
+    </div>`).join('');
+}
+
+// ── WEEKLY ────────────────────────────────────────────────────────────────
+function fillWeeks() {
+  const weeks = [...new Set(S.entries.map(e=>e.week).filter(Boolean))];
+  const sel = document.getElementById('week-sel');
+  sel.innerHTML = weeks.length
+    ? weeks.map(w=>`<option value="${w}">${w}</option>`).join('')
+    : '<option value="">—</option>';
+}
+
+function renderWeekly() {
+  const w = document.getElementById('week-sel').value;
+  const E = S.entries.filter(e => e.week === w);
+  const el = document.getElementById('weekly-content');
+  if (!E.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Sin partidas esta semana.</div></div>';
+    return;
+  }
+  const wins   = E.filter(e=>e.result==='victoria').length;
+  const losses = E.filter(e=>e.result==='derrota').length;
+  const draws  = E.filter(e=>e.result==='tablas').length;
+  const hi     = E.filter(e=>e.severity==='alta').length;
+  const cnt    = {};
+  E.forEach(e=>{ if(e.errorType) cnt[e.errorType]=(cnt[e.errorType]||0)+1; });
+  const topE = Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+  const idpW = E.filter(e=>e.idp!=null);
+  const qaW  = E.filter(e=>e.qa!=null);
+
+  el.innerHTML = `
+    <div class="g3" style="margin-bottom:14px">
+      <div class="stat"><div class="stat-lbl">Resultado</div>
+        <div class="stat-val ok">${wins}V</div>
+        <div class="stat-hint">${draws}= · ${losses}D de ${E.length}</div></div>
+      <div class="stat"><div class="stat-lbl">Errores críticos</div>
+        <div class="stat-val ${hi>2?'err':''}">${hi}</div>
+        <div class="stat-hint">severidad alta</div></div>
+      <div class="stat"><div class="stat-lbl">Error dominante</div>
+        <div class="stat-val sm">${topE?topE[0]:'—'}</div>
+        <div class="stat-hint">${topE?topE[1]+' veces':''}</div></div>
+    </div>
+    ${idpW.length||qaW.length ? `<div class="g2" style="margin-bottom:14px">
+      ${idpW.length?`<div class="stat"><div class="stat-lbl">IDP semanal</div>
+        <div class="stat-val ${avgIdpClass(idpW)}">${(idpW.reduce((s,e)=>s+e.idp,0)/idpW.length).toFixed(1)}</div>
+        <div class="stat-hint">promedio de ${idpW.length} partidas</div></div>`:''}
+      ${qaW.length?`<div class="stat"><div class="stat-lbl">Calidad análisis</div>
+        <div class="stat-val ${avgQaClass(qaW)}">Q${(qaW.reduce((s,e)=>s+e.qa,0)/qaW.length).toFixed(1)}</div>
+        <div class="stat-hint">${qaW.length} análisis</div></div>`:''}
+    </div>`:''}
+    <div class="card">
+      <div class="card-hd">Lecciones de la semana</div>
+      <div style="display:flex;flex-direction:column;gap:0">
+        ${E.map(e=>`
+          <div style="display:flex;gap:14px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)">
+            <span style="font-size:11px;color:var(--ink3);white-space:nowrap;padding-top:1px">${fmtDate(e.date)}</span>
+            <div>
+              ${e.errorType?`<div style="font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--gold);margin-bottom:3px">${e.errorType}</div>`:''}
+              <div style="font-size:13px;color:var(--ink);line-height:1.55">${e.lesson}</div>
+              ${e.idp!=null||e.qa!=null?`<div style="display:flex;gap:6px;margin-top:6px">
+                ${e.idp!=null?`<span class="tag" style="color:${e.idp>=8?'var(--ok)':e.idp>=5?'var(--warn)':'var(--err)'}">IDP ${e.idp}/10</span>`:''}
+                ${e.qa!=null?`<span class="tag" style="color:#7a6ec4">Q${e.qa}</span>`:''}
+              </div>`:''}
+            </div>
+          </div>`).join('')}
+      </div>
+      <div class="insight" style="margin-top:16px">
+        <div class="insight-hd">Foco próxima semana</div>
+        <div class="insight-body">
+          ${topE?`Trabaja puzzles de <b>${topE[0]}</b> diariamente en el Bloque 1. `:
+          'Sin error dominante claro — mantén el ritmo de estudio. '}
+          ${hi>1?`Tienes ${hi} errores críticos que deben revisarse con engine.`:'Sin errores críticos acumulados.'}
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── PATTERNS ──────────────────────────────────────────────────────────────
+function renderPatterns() {
+  const cnt = {};
+  S.entries.forEach(e => { if(e.errorType) cnt[e.errorType]=(cnt[e.errorType]||0)+1; });
+  const rec = Object.entries(cnt).filter(([,c])=>c>=2).sort((a,b)=>b[1]-a[1]);
+
+  const pel = document.getElementById('pat-list');
+  pel.innerHTML = rec.length ? rec.map(([t,c])=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)">
+      <div>
+        <div style="font-size:13px;font-weight:500;color:var(--ink)">${t}</div>
+        <div style="font-size:11px;color:var(--ink3);margin-top:3px">${Math.round(c/S.entries.length*100)}% de tus partidas</div>
+      </div>
+      <span style="font-size:20px;font-weight:300;letter-spacing:-.02em;color:${c>=4?'var(--err)':c>=3?'var(--warn)':'var(--ink3)'}">${c}×</span>
+    </div>`).join('')
+  : '<div class="empty" style="padding:16px 0"><div class="empty-text">Acumula más partidas para detectar patrones.</div></div>';
+
+  const lessons = S.entries.filter(e=>e.lesson).slice(0,8);
+  const lel = document.getElementById('les-list');
+  lel.innerHTML = lessons.length ? lessons.map(e=>`
+    <div style="padding:12px 0;border-bottom:1px solid var(--line)">
+      <div style="font-size:11px;color:var(--ink3);margin-bottom:4px">${fmtDate(e.date)} · ${e.errorType||'—'}</div>
+      <div style="font-size:13px;color:var(--ink);line-height:1.55">${e.lesson}</div>
+    </div>`).join('')
+  : '<div class="empty" style="padding:16px 0"><div class="empty-text">Las lecciones aparecerán aquí.</div></div>';
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────
+function today() { return new Date().toISOString().split('T')[0]; }
+function weekLabel() {
+  const d = new Date(), s = new Date(d.getFullYear(),0,1);
+  return 'Semana ' + Math.ceil(((d-s)/86400000+s.getDay()+1)/7);
+}
+function fmtDate(d) {
+  if (!d) return ''; const [y,m,day]=d.split('-'); return `${day}/${m}/${y}`;
+}
+function resLabel(r) {
+  return r==='victoria'?'Victoria':r==='derrota'?'Derrota':'Tablas';
+}
+function dotClass(s) {
+  return s==='alta'?'dot-err':s==='media'?'dot-warn':'dot-ok';
+}
+function avgIdpClass(arr) {
+  const a = arr.reduce((s,e)=>s+e.idp,0)/arr.length;
+  return a>=8?'ok':a>=5?'warn':'err';
+}
+function avgQaClass(arr) {
+  const a = arr.reduce((s,e)=>s+e.qa,0)/arr.length;
+  return a>=2.5?'ok':a>=1.5?'warn':'err';
+}
+function toast(msg, ok=true) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = ok ? 'var(--ok)' : 'var(--err)';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2400);
+}
+function exportData() {
+  const b = new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b);
+  a.download = 'chess_log.json'; a.click();
+}
+
+// ELO double-click
+document.getElementById('stat-elo').addEventListener('dblclick', () => {
+  const v = prompt('Actualizar Elo:', S.elo);
+  if (v && !isNaN(v)) { S.elo = parseInt(v); localStorage.setItem('cbl_elo', S.elo); renderDash(); }
+});
+</script>
+</body>
+</html>
